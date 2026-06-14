@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MonCarnetDeVoyage.ViewModels"
+             xmlns:models="clr-namespace:MonCarnetDeVoyage.Models"
+             x:Class="MonCarnetDeVoyage.Views.EtapeDetailPage"
+             x:DataType="vm:EtapeDetailViewModel"
+             Title="{Binding Title}"
+             BackgroundColor="{StaticResource BackgroundDark}">
+
+    <Shell.BackButtonBehavior>
+        <BackButtonBehavior Command="{Binding CancelCommand}" />
+    </Shell.BackButtonBehavior>
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Supprimer"
+                     Command="{Binding DeleteCommand}"
+                     IsDestructive="True"
+                     IsVisible="{Binding IsEditMode}" />
+    </ContentPage.ToolbarItems>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <!-- Location -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="📍 Lieu" TextColor="{StaticResource TextSecondary}" FontSize="12" />
+                <Border BackgroundColor="{StaticResource SurfaceDark}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 10">
+                    <Entry Text="{Binding Location}"
+                           Placeholder="Ex: Paris, France"
+                           PlaceholderColor="{StaticResource TextSecondary}"
+                           TextColor="White"
+                           BackgroundColor="Transparent"
+                           Margin="12,8" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Date -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="📅 Date" TextColor="{StaticResource TextSecondary}" FontSize="12" />
+                <Border BackgroundColor="{StaticResource SurfaceDark}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 10">
+                    <DatePicker Date="{Binding Date}"
+                                TextColor="White"
+                                BackgroundColor="Transparent"
+                                Margin="12,8" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Mood -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="🎭 Humeur" TextColor="{StaticResource TextSecondary}" FontSize="12" />
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                    <!-- Excellent -->
+                    <Border Grid.Column="0"
+                            StrokeThickness="2"
+                            StrokeShape="RoundRectangle 10"
+                            Padding="8">
+                        <Border.Stroke>
+                            <MultiBinding Converter="{StaticResource MoodToColorConverter}">
+                                <Binding Path="SelectedMood" />
+                                <Binding Source="Excellent" />
+                            </MultiBinding>
+                        </Border.Stroke>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnMoodTapped" CommandParameter="Excellent" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="😄" FontSize="24" HorizontalOptions="Center" />
+                            <Label Text="Excellent" FontSize="10" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Bien -->
+                    <Border Grid.Column="1"
+                            StrokeThickness="2"
+                            StrokeShape="RoundRectangle 10"
+                            Padding="8">
+                        <Border.Stroke>
+                            <MultiBinding Converter="{StaticResource MoodToColorConverter}">
+                                <Binding Path="SelectedMood" />
+                                <Binding Source="Bien" />
+                            </MultiBinding>
+                        </Border.Stroke>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnMoodTapped" CommandParameter="Bien" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="🙂" FontSize="24" HorizontalOptions="Center" />
+                            <Label Text="Bien" FontSize="10" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Moyen -->
+                    <Border Grid.Column="2"
+                            StrokeThickness="2"
+                            StrokeShape="RoundRectangle 10"
+                            Padding="8">
+                        <Border.Stroke>
+                            <MultiBinding Converter="{StaticResource MoodToColorConverter}">
+                                <Binding Path="SelectedMood" />
+                                <Binding Source="Moyen" />
+                            </MultiBinding>
+                        </Border.Stroke>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnMoodTapped" CommandParameter="Moyen" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="😐" FontSize="24" HorizontalOptions="Center" />
+                            <Label Text="Moyen" FontSize="10" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Difficile -->
+                    <Border Grid.Column="3"
+                            StrokeThickness="2"
+                            StrokeShape="RoundRectangle 10"
+                            Padding="8">
+                        <Border.Stroke>
+                            <MultiBinding Converter="{StaticResource MoodToColorConverter}">
+                                <Binding Path="SelectedMood" />
+                                <Binding Source="Difficile" />
+                            </MultiBinding>
+                        </Border.Stroke>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnMoodTapped" CommandParameter="Difficile" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="😓" FontSize="24" HorizontalOptions="Center" />
+                            <Label Text="Difficile" FontSize="10" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+            </VerticalStackLayout>
+
+            <!-- Description -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="📝 Description" TextColor="{StaticResource TextSecondary}" FontSize="12" />
+                <Border BackgroundColor="{StaticResource SurfaceDark}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 10">
+                    <Editor Text="{Binding Description}"
+                            Placeholder="Décrivez cette étape..."
+                            PlaceholderColor="{StaticResource TextSecondary}"
+                            TextColor="White"
+                            BackgroundColor="Transparent"
+                            HeightRequest="120"
+                            Margin="12,8" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Weather -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="🌤️ Météo" TextColor="{StaticResource TextSecondary}" FontSize="12" />
+                <Border BackgroundColor="{StaticResource SurfaceDark}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 10">
+                    <Entry Text="{Binding WeatherNote}"
+                           Placeholder="Ex: Ensoleillé, 24°C"
+                           PlaceholderColor="{StaticResource TextSecondary}"
+                           TextColor="White"
+                           BackgroundColor="Transparent"
+                           Margin="12,8" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Photo -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="📷 Photo" TextColor="{StaticResource TextSecondary}" FontSize="12" />
+                <Image Source="{Binding PhotoPath}"
+                       HeightRequest="180"
+                       Aspect="AspectFill"
+                       IsVisible="{Binding PhotoPath, Converter={StaticResource StringToBoolConverter}}" />
+                <Button Text="Choisir une photo"
+                        Command="{Binding PickPhotoCommand}"
+                        BackgroundColor="{StaticResource SurfaceDark}"
+                        TextColor="{StaticResource AccentGreen}"
+                        CornerRadius="10" />
+            </VerticalStackLayout>
+
+            <!-- Coordinates -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="🗺️ Coordonnées GPS (optionnel)" TextColor="{StaticResource TextSecondary}" FontSize="12" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Border Grid.Column="0" BackgroundColor="{StaticResource SurfaceDark}"
+                            StrokeThickness="0" StrokeShape="RoundRectangle 10">
+                        <Entry Text="{Binding Latitude}"
+                               Placeholder="Latitude"
+                               PlaceholderColor="{StaticResource TextSecondary}"
+                               TextColor="White"
+                               BackgroundColor="Transparent"
+                               Keyboard="Numeric"
+                               Margin="12,8" />
+                    </Border>
+                    <Border Grid.Column="1" BackgroundColor="{StaticResource SurfaceDark}"
+                            StrokeThickness="0" StrokeShape="RoundRectangle 10">
+                        <Entry Text="{Binding Longitude}"
+                               Placeholder="Longitude"
+                               PlaceholderColor="{StaticResource TextSecondary}"
+                               TextColor="White"
+                               BackgroundColor="Transparent"
+                               Keyboard="Numeric"
+                               Margin="12,8" />
+                    </Border>
+                </Grid>
+            </VerticalStackLayout>
+
+            <!-- Save button -->
+            <Button Text="💾 Enregistrer l'étape"
+                    Command="{Binding SaveCommand}"
+                    BackgroundColor="{StaticResource AccentGreen}"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    FontSize="16"
+                    CornerRadius="12"
+                    HeightRequest="52"
+                    Margin="0,10,0,40" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

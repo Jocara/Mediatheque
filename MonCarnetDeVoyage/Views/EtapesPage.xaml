@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MonCarnetDeVoyage.ViewModels"
+             xmlns:models="clr-namespace:MonCarnetDeVoyage.Models"
+             x:Class="MonCarnetDeVoyage.Views.EtapesPage"
+             x:DataType="vm:EtapesViewModel"
+             Title="{Binding VoyageTitle}"
+             BackgroundColor="{StaticResource BackgroundDark}">
+
+    <Shell.TitleView>
+        <VerticalStackLayout VerticalOptions="Center" Padding="0,4">
+            <Label Text="{Binding VoyageTitle}"
+                   TextColor="White"
+                   FontSize="16"
+                   FontAttributes="Bold" />
+            <Label TextColor="{StaticResource AccentGreen}"
+                   FontSize="12">
+                <Label.Text>
+                    <MultiBinding StringFormat="{}{0} · {1} · {2}">
+                        <Binding Path="Stats.TotalEtapesLabel" />
+                        <Binding Path="Stats.TotalDaysLabel" />
+                        <Binding Path="Stats.CountriesLabel" />
+                    </MultiBinding>
+                </Label.Text>
+            </Label>
+        </VerticalStackLayout>
+    </Shell.TitleView>
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Stats bar -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="*,*,*,*"
+              BackgroundColor="{StaticResource SurfaceDark}"
+              Padding="8"
+              RowSpacing="0">
+
+            <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center" Spacing="2">
+                <Label Text="📅" FontSize="18" HorizontalOptions="Center" />
+                <Label Text="{Binding Stats.TotalDays}" FontSize="16" FontAttributes="Bold"
+                       TextColor="{StaticResource AccentGreen}" HorizontalOptions="Center" />
+                <Label Text="jours" FontSize="10" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center" Spacing="2">
+                <Label Text="📍" FontSize="18" HorizontalOptions="Center" />
+                <Label Text="{Binding Stats.TotalEtapes}" FontSize="16" FontAttributes="Bold"
+                       TextColor="{StaticResource AccentGreen}" HorizontalOptions="Center" />
+                <Label Text="étapes" FontSize="10" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="2">
+                <Label Text="🌍" FontSize="18" HorizontalOptions="Center" />
+                <Label Text="{Binding Stats.Countries}" FontSize="16" FontAttributes="Bold"
+                       TextColor="{StaticResource AccentGreen}" HorizontalOptions="Center" />
+                <Label Text="lieux" FontSize="10" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Column="3" HorizontalOptions="Center" Spacing="2">
+                <Label Text="✈️" FontSize="18" HorizontalOptions="Center" />
+                <Label Text="{Binding Stats.EstimatedKmLabel}" FontSize="16" FontAttributes="Bold"
+                       TextColor="{StaticResource AccentGreen}" HorizontalOptions="Center" />
+                <Label Text="estimés" FontSize="10" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- Timeline -->
+        <ScrollView Grid.Row="1">
+            <StackLayout Padding="16,8">
+
+                <!-- Empty state -->
+                <VerticalStackLayout IsVisible="{Binding Etapes.Count, Converter={StaticResource IntToBoolConverter}, ConverterParameter=invert}"
+                                     HorizontalOptions="Center"
+                                     VerticalOptions="Center"
+                                     Spacing="12"
+                                     Margin="0,60">
+                    <Label Text="🗺️" FontSize="64" HorizontalOptions="Center" />
+                    <Label Text="Aucune étape pour ce voyage"
+                           TextColor="{StaticResource TextSecondary}"
+                           FontSize="16"
+                           HorizontalOptions="Center" />
+                    <Label Text="Appuyez sur + pour ajouter votre première étape"
+                           TextColor="{StaticResource TextSecondary}"
+                           FontSize="13"
+                           HorizontalOptions="Center" />
+                </VerticalStackLayout>
+
+                <CollectionView ItemsSource="{Binding Etapes}"
+                                SelectionMode="None">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Etape">
+                            <Grid ColumnDefinitions="32,*" Padding="0,0,0,0">
+
+                                <!-- Timeline line + dot -->
+                                <Grid Grid.Column="0">
+                                    <!-- Vertical line -->
+                                    <BoxView BackgroundColor="{StaticResource AccentGreen}"
+                                             WidthRequest="2"
+                                             HorizontalOptions="Center"
+                                             VerticalOptions="Fill"
+                                             Margin="0,24,0,0" />
+                                    <!-- Dot -->
+                                    <Ellipse Fill="{StaticResource AccentGreen}"
+                                             WidthRequest="14"
+                                             HeightRequest="14"
+                                             HorizontalOptions="Center"
+                                             VerticalOptions="Start"
+                                             Margin="0,20,0,0" />
+                                </Grid>
+
+                                <!-- Card -->
+                                <Frame Grid.Column="1"
+                                       BackgroundColor="{StaticResource SurfaceDark}"
+                                       CornerRadius="12"
+                                       Padding="12"
+                                       Margin="8,8,0,8"
+                                       HasShadow="False">
+                                    <Frame.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:EtapesViewModel}}, Path=SelectEtapeCommand}"
+                                                              CommandParameter="{Binding .}" />
+                                    </Frame.GestureRecognizers>
+
+                                    <VerticalStackLayout Spacing="6">
+                                        <!-- Date chip + mood -->
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <Label Grid.Column="0"
+                                                   TextColor="{StaticResource AccentGreen}"
+                                                   FontSize="12"
+                                                   FontAttributes="Bold">
+                                                <Label.Text>
+                                                    <MultiBinding StringFormat="📅 {0} · {1}">
+                                                        <Binding Path="FormattedDate" />
+                                                        <Binding Path="Location" />
+                                                    </MultiBinding>
+                                                </Label.Text>
+                                            </Label>
+                                            <Label Grid.Column="1"
+                                                   Text="{Binding MoodEmoji}"
+                                                   FontSize="20" />
+                                        </Grid>
+
+                                        <!-- Photo thumbnail -->
+                                        <Image Source="{Binding PhotoPath}"
+                                               HeightRequest="120"
+                                               Aspect="AspectFill"
+                                               IsVisible="{Binding PhotoPath, Converter={StaticResource StringToBoolConverter}}" />
+
+                                        <!-- Description excerpt -->
+                                        <Label Text="{Binding DescriptionExcerpt}"
+                                               TextColor="{StaticResource TextSecondary}"
+                                               FontSize="13"
+                                               IsVisible="{Binding DescriptionExcerpt, Converter={StaticResource StringToBoolConverter}}" />
+
+                                        <!-- Mood label -->
+                                        <Label FontSize="11"
+                                               TextColor="{StaticResource TextSecondary}">
+                                            <Label.Text>
+                                                <MultiBinding StringFormat="{}{0} {1}">
+                                                    <Binding Path="MoodEmoji" />
+                                                    <Binding Path="MoodLabel" />
+                                                </MultiBinding>
+                                            </Label.Text>
+                                        </Label>
+                                    </VerticalStackLayout>
+                                </Frame>
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+            </StackLayout>
+        </ScrollView>
+
+        <!-- FAB -->
+        <Button Grid.Row="1"
+                Text="+"
+                FontSize="28"
+                FontAttributes="Bold"
+                TextColor="White"
+                BackgroundColor="{StaticResource AccentGreen}"
+                WidthRequest="60"
+                HeightRequest="60"
+                CornerRadius="30"
+                HorizontalOptions="End"
+                VerticalOptions="End"
+                Margin="0,0,20,20"
+                Command="{Binding AddEtapeCommand}"
+                Shadow="{Shadow Brush={StaticResource AccentGreen}, Offset='0,4', Radius=8, Opacity=0.4}" />
+
+    </Grid>
+</ContentPage>

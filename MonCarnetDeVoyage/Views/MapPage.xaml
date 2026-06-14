@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:maps="clr-namespace:Microsoft.Maui.Controls.Maps;assembly=Microsoft.Maui.Controls.Maps"
+             xmlns:vm="clr-namespace:MonCarnetDeVoyage.ViewModels"
+             x:Class="MonCarnetDeVoyage.Views.MapPage"
+             x:DataType="vm:MapViewModel"
+             Title="{Binding VoyageTitle}"
+             BackgroundColor="{StaticResource BackgroundDark}">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <maps:Map x:Name="VoyageMap"
+                  Grid.Row="0"
+                  ItemsSource="{Binding Pins}"
+                  MapType="Street"
+                  IsScrollEnabled="True"
+                  IsZoomEnabled="True"
+                  IsTrafficEnabled="False">
+            <maps:Map.ItemTemplate>
+                <DataTemplate>
+                    <maps:Pin />
+                </DataTemplate>
+            </maps:Map.ItemTemplate>
+        </maps:Map>
+
+        <!-- Loading overlay -->
+        <ActivityIndicator Grid.Row="0"
+                           IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}"
+                           Color="{StaticResource AccentGreen}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+
+        <!-- Bottom info bar -->
+        <Frame Grid.Row="1"
+               BackgroundColor="{StaticResource SurfaceDark}"
+               Padding="16,12"
+               CornerRadius="0"
+               HasShadow="False">
+            <Label TextColor="{StaticResource TextSecondary}"
+                   FontSize="13"
+                   HorizontalOptions="Center">
+                <Label.Text>
+                    <MultiBinding StringFormat="🗺️ {0} — {1} étapes sur la carte">
+                        <Binding Path="VoyageTitle" />
+                        <Binding Path="Pins.Count" />
+                    </MultiBinding>
+                </Label.Text>
+            </Label>
+        </Frame>
+
+    </Grid>
+</ContentPage>
