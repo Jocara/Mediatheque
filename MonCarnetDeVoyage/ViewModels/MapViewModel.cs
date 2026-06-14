@@ -1,5 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Maui.Controls.Maps;
+using Microsoft.Maui.Maps;
 using MonCarnetDeVoyage.Models;
 using MonCarnetDeVoyage.Services;
 using System.Collections.ObjectModel;
@@ -12,10 +14,18 @@ public partial class MapViewModel : BaseViewModel
 {
     private readonly IEtapeService _etapeService;
 
-    [ObservableProperty] private int _voyageId;
-    [ObservableProperty] private string _voyageTitle = string.Empty;
-    [ObservableProperty] private ObservableCollection<Etape> _etapes = new();
-    [ObservableProperty] private int _lieuxAvecCoords;
+    [ObservableProperty]
+    private int voyageId;
+
+    [ObservableProperty]
+    private string voyageTitle = string.Empty;
+
+    [ObservableProperty]
+    private MapSpan mapRegion = MapSpan.FromCenterAndRadius(
+        new Location(46.603354, 1.888334), Distance.FromKilometers(500));
+
+    public ObservableCollection<Pin> Pins { get; } = new();
+    public ObservableCollection<Location> RouteLocations { get; } = new();
 
     public MapViewModel(IEtapeService etapeService)
     {
@@ -26,56 +36,50 @@ public partial class MapViewModel : BaseViewModel
     partial void OnVoyageIdChanged(int value)
     {
         if (value > 0)
-            _ = LoadEtapesAsync();
+            _ = LoadMapDataAsync();
     }
 
     [RelayCommand]
-    private async Task LoadEtapesAsync()
+    private async Task LoadMapDataAsync()
     {
-        if (IsBusy || VoyageId <= 0) return;
+        if (IsBusy) return;
+        IsBusy = true;
         try
         {
-            IsBusy = true;
+            Pins.Clear();
+            RouteLocations.Clear();
+
             var etapes = await _etapeService.GetEtapesForVoyageAsync(VoyageId);
-            Etapes.Clear();
-            foreach (var e in etapes)
-                Etapes.Add(e);
-            LieuxAvecCoords = etapes.Count(e => e.Latitude.HasValue && e.Longitude.HasValue);
-        }
-        catch (Exception ex)
-        {
-            await Shell.Current.DisplayAlert("Erreur", ex.Message, "OK");
+            var validEtapes = etapes.Where(e => e.Latitude != 0 || e.Longitude != 0).ToList();
+
+            foreach (var etape in validEtapes)
+            {
+                var pin = new Pin
+                {
+                    Label = etape.Location,
+                    Address = $"{etape.FormattedDate} · {etape.MoodEmoji} {etape.MoodLabel}",
+                    Location = new Location(etape.Latitude, etape.Longitude),
+                    Type = PinType.Place
+                };
+                Pins.Add(pin);
+                RouteLocations.Add(new Location(etape.Latitude, etape.Longitude));
+            }
+
+            if (validEtapes.Count > 0)
+            {
+                var centerLat = validEtapes.Average(e => e.Latitude);
+                var centerLon = validEtapes.Average(e => e.Longitude);
+                var maxDist = validEtapes.Max(e =>
+                    Math.Sqrt(Math.Pow(e.Latitude - centerLat, 2) + Math.Pow(e.Longitude - centerLon, 2)));
+                var radius = Math.Max(50, maxDist * 120);
+                MapRegion = MapSpan.FromCenterAndRadius(
+                    new Location(centerLat, centerLon),
+                    Distance.FromKilometers(radius));
+            }
         }
         finally
         {
             IsBusy = false;
         }
     }
-
-    [RelayCommand]
-    private async Task OpenInMapsAsync(Etape etape)
-    {
-        if (etape is null) return;
-        if (!etape.Latitude.HasValue || !etape.Longitude.HasValue)
-        {
-            await Shell.Current.DisplayAlert(
-                "Pas de GPS",
-                "Cette étape n'a pas de coordonnées GPS. Ajoutez-en lors de la modification.",
-                "OK");
-            return;
-        }
-
-        var location = new Location(etape.Latitude.Value, etape.Longitude.Value);
-        var options = new MapLaunchOptions { Name = etape.Location };
-        try
-        {
-            await Map.Default.OpenAsync(location, options);
-        }
-        catch
-        {
-            await Shell.Current.DisplayAlert("Erreur", "Impossible d'ouvrir la carte.", "OK");
-        }
-    }
-
-    public async Task OnAppearingAsync() => await LoadEtapesAsync();
 }

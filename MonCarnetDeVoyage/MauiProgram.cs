@@ -11,7 +11,8 @@ public static class MauiProgram
     {
         var builder = MauiApp.CreateBuilder();
         builder
-            .UseMauiApp<App>()
+            .UseMaui()
+            .UseMauiMaps()
             .ConfigureFonts(fonts =>
             {
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -35,6 +36,7 @@ public static class MauiProgram
         builder.Services.AddTransient<EtapesPage>();
         builder.Services.AddTransient<EtapeDetailPage>();
         builder.Services.AddTransient<MapPage>();
+        builder.Services.AddSingleton<AppShell>();
 
 #if DEBUG
         builder.Logging.AddDebug();

@@ -5,27 +5,58 @@ using MonCarnetDeVoyage.Services;
 
 namespace MonCarnetDeVoyage.ViewModels;
 
-[QueryProperty(nameof(EtapeId), "etapeId")]
 [QueryProperty(nameof(VoyageId), "voyageId")]
+[QueryProperty(nameof(VoyageTitle), "voyageTitle")]
+[QueryProperty(nameof(EtapeId), "etapeId")]
 public partial class EtapeDetailViewModel : BaseViewModel
 {
     private readonly IEtapeService _etapeService;
 
-    [ObservableProperty] private int _etapeId;
-    [ObservableProperty] private int _voyageId;
-    [ObservableProperty] private string _etapeTitle = string.Empty;
-    [ObservableProperty] private string _location = string.Empty;
-    [ObservableProperty] private DateTime _date = DateTime.Today;
-    [ObservableProperty] private string _description = string.Empty;
-    [ObservableProperty] private string _weatherNote = string.Empty;
-    [ObservableProperty] private string _selectedMood = "Bien 🙂";
-    [ObservableProperty] private string _latitudeText = string.Empty;
-    [ObservableProperty] private string _longitudeText = string.Empty;
-    [ObservableProperty] private bool _isEditing;
+    [ObservableProperty]
+    private int voyageId;
 
-    public List<string> MoodOptions { get; } = new()
+    [ObservableProperty]
+    private string voyageTitle = string.Empty;
+
+    [ObservableProperty]
+    private int etapeId;
+
+    [ObservableProperty]
+    private string location = string.Empty;
+
+    [ObservableProperty]
+    private DateTime date = DateTime.Today;
+
+    [ObservableProperty]
+    private string description = string.Empty;
+
+    [ObservableProperty]
+    private string weatherNote = string.Empty;
+
+    [ObservableProperty]
+    private string photoPath = string.Empty;
+
+    [ObservableProperty]
+    private double latitude;
+
+    [ObservableProperty]
+    private double longitude;
+
+    [ObservableProperty]
+    private Mood selectedMood = Mood.Bien;
+
+    [ObservableProperty]
+    private bool isEditMode;
+
+    public List<Mood> AvailableMoods { get; } = Enum.GetValues<Mood>().ToList();
+
+    public string MoodEmoji(Mood mood) => mood switch
     {
-        "Excellent 😄", "Bien 🙂", "Moyen 😐", "Difficile 😓"
+        Mood.Excellent => "😄",
+        Mood.Bien => "🙂",
+        Mood.Moyen => "😐",
+        Mood.Difficile => "😓",
+        _ => "🙂"
     };
 
     public EtapeDetailViewModel(IEtapeService etapeService)
@@ -37,111 +68,91 @@ public partial class EtapeDetailViewModel : BaseViewModel
     partial void OnEtapeIdChanged(int value)
     {
         if (value > 0)
-        {
-            IsEditing = true;
-            Title = "Modifier l'étape";
             _ = LoadEtapeAsync(value);
-        }
-        else
-        {
-            IsEditing = false;
-            Title = "Nouvelle étape";
-        }
     }
 
     private async Task LoadEtapeAsync(int id)
     {
-        if (IsBusy) return;
-        try
-        {
-            IsBusy = true;
-            var etape = await _etapeService.GetEtapeByIdAsync(id);
-            if (etape is null) return;
-            EtapeTitle = etape.Title;
-            Location = etape.Location;
-            Date = etape.Date;
-            Description = etape.Description;
-            WeatherNote = etape.WeatherNote;
-            SelectedMood = MoodToString(etape.Mood);
-            LatitudeText = etape.Latitude?.ToString("F6") ?? string.Empty;
-            LongitudeText = etape.Longitude?.ToString("F6") ?? string.Empty;
-        }
-        catch (Exception ex)
-        {
-            await Shell.Current.DisplayAlert("Erreur", ex.Message, "OK");
-        }
-        finally
-        {
-            IsBusy = false;
-        }
+        var etape = await _etapeService.GetEtapeByIdAsync(id);
+        if (etape is null) return;
+
+        IsEditMode = true;
+        Title = "Modifier l'étape";
+        Location = etape.Location;
+        Date = etape.Date;
+        Description = etape.Description;
+        WeatherNote = etape.WeatherNote;
+        PhotoPath = etape.PhotoPath;
+        Latitude = etape.Latitude;
+        Longitude = etape.Longitude;
+        SelectedMood = etape.Mood;
     }
 
     [RelayCommand]
     private async Task SaveAsync()
     {
-        if (string.IsNullOrWhiteSpace(EtapeTitle))
+        if (string.IsNullOrWhiteSpace(Location))
         {
-            await Shell.Current.DisplayAlert("Validation", "Le titre est obligatoire.", "OK");
+            await Shell.Current.DisplayAlert("Erreur", "Le lieu est obligatoire.", "OK");
             return;
         }
-        if (IsBusy) return;
+
+        var etape = new Etape
+        {
+            Id = EtapeId,
+            VoyageId = VoyageId,
+            Title = Location,
+            Location = Location,
+            Date = Date,
+            Description = Description,
+            WeatherNote = WeatherNote,
+            PhotoPath = PhotoPath,
+            Latitude = Latitude,
+            Longitude = Longitude,
+            Mood = SelectedMood
+        };
+
+        await _etapeService.SaveEtapeAsync(etape);
+        await Shell.Current.GoToAsync("..");
+    }
+
+    [RelayCommand]
+    private async Task DeleteAsync()
+    {
+        if (EtapeId == 0) return;
+
+        bool confirm = await Shell.Current.DisplayAlert("Supprimer", "Supprimer cette étape ?", "Oui", "Non");
+        if (!confirm) return;
+
+        var etape = await _etapeService.GetEtapeByIdAsync(EtapeId);
+        if (etape is not null)
+            await _etapeService.DeleteEtapeAsync(etape);
+
+        await Shell.Current.GoToAsync("..");
+    }
+
+    [RelayCommand]
+    private async Task PickPhotoAsync()
+    {
         try
         {
-            IsBusy = true;
-            double? lat = double.TryParse(LatitudeText.Replace(',', '.'),
-                System.Globalization.NumberStyles.Float,
-                System.Globalization.CultureInfo.InvariantCulture, out var parsedLat)
-                ? parsedLat : null;
-            double? lon = double.TryParse(LongitudeText.Replace(',', '.'),
-                System.Globalization.NumberStyles.Float,
-                System.Globalization.CultureInfo.InvariantCulture, out var parsedLon)
-                ? parsedLon : null;
-
-            var etape = new Etape
+            var result = await MediaPicker.Default.PickPhotoAsync(new MediaPickerOptions
             {
-                Id = EtapeId,
-                VoyageId = VoyageId,
-                Title = EtapeTitle.Trim(),
-                Location = Location.Trim(),
-                Date = Date,
-                Description = Description.Trim(),
-                WeatherNote = WeatherNote.Trim(),
-                Mood = StringToMood(SelectedMood),
-                Latitude = lat,
-                Longitude = lon
-            };
+                Title = "Choisir une photo"
+            });
 
-            await _etapeService.SaveEtapeAsync(etape);
-            await Shell.Current.GoToAsync("..");
+            if (result is not null)
+                PhotoPath = result.FullPath;
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlert("Erreur", ex.Message, "OK");
-        }
-        finally
-        {
-            IsBusy = false;
+            await Shell.Current.DisplayAlert("Erreur", $"Impossible de charger la photo: {ex.Message}", "OK");
         }
     }
 
     [RelayCommand]
-    private async Task CancelAsync() => await Shell.Current.GoToAsync("..");
-
-    private static string MoodToString(EtapeMood mood) => mood switch
+    private async Task CancelAsync()
     {
-        EtapeMood.Excellent => "Excellent 😄",
-        EtapeMood.Bien      => "Bien 🙂",
-        EtapeMood.Moyen     => "Moyen 😐",
-        EtapeMood.Difficile => "Difficile 😓",
-        _ => "Bien 🙂"
-    };
-
-    private static EtapeMood StringToMood(string mood) => mood switch
-    {
-        var m when m.StartsWith("Excellent") => EtapeMood.Excellent,
-        var m when m.StartsWith("Bien")      => EtapeMood.Bien,
-        var m when m.StartsWith("Moyen")     => EtapeMood.Moyen,
-        var m when m.StartsWith("Difficile") => EtapeMood.Difficile,
-        _ => EtapeMood.Bien
-    };
+        await Shell.Current.GoToAsync("..");
+    }
 }

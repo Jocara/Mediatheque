@@ -1,4 +1,5 @@
-using MonCarnetDeVoyage.Models;
+using Microsoft.Maui.Controls.Maps;
+using Microsoft.Maui.Maps;
 using MonCarnetDeVoyage.ViewModels;
 
 namespace MonCarnetDeVoyage.Views;
@@ -10,19 +11,43 @@ public partial class MapPage : ContentPage
     public MapPage(MapViewModel viewModel)
     {
         InitializeComponent();
-        _viewModel = viewModel;
-        BindingContext = viewModel;
+        BindingContext = _viewModel = viewModel;
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await _viewModel.OnAppearingAsync();
+        await _viewModel.LoadMapDataCommand.ExecuteAsync(null);
+        UpdateMapRegion();
+        DrawRoute();
     }
 
-    private async void OnOpenMapClicked(object sender, EventArgs e)
+    private void UpdateMapRegion()
     {
-        if ((sender as Button)?.BindingContext is Etape etape)
-            await _viewModel.OpenInMapsCommand.ExecuteAsync(etape);
+        if (_viewModel.Pins.Count > 0)
+        {
+            VoyageMap.MoveToRegion(_viewModel.MapRegion);
+        }
+    }
+
+    private void DrawRoute()
+    {
+        // Remove existing polylines
+        var toRemove = VoyageMap.MapElements.OfType<Polyline>().ToList();
+        foreach (var p in toRemove)
+            VoyageMap.MapElements.Remove(p);
+
+        if (_viewModel.RouteLocations.Count < 2) return;
+
+        var polyline = new Polyline
+        {
+            StrokeColor = Color.FromArgb("#4CAF50"),
+            StrokeWidth = 4
+        };
+
+        foreach (var loc in _viewModel.RouteLocations)
+            polyline.Geopath.Add(loc);
+
+        VoyageMap.MapElements.Add(polyline);
     }
 }
