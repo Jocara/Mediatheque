@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MonCarnetDeVoyage.ViewModels"
+             x:Class="MonCarnetDeVoyage.Views.EtapeDetailPage"
+             x:DataType="vm:EtapeDetailViewModel"
+             BackgroundColor="#121212">
+
+    <Shell.TitleView>
+        <Label Text="{Binding Title}"
+               TextColor="White"
+               FontSize="18" FontAttributes="Bold"
+               VerticalOptions="Center" />
+    </Shell.TitleView>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,48" Spacing="16">
+
+            <!-- Titre -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="TITRE DE L'ÉTAPE *"
+                       TextColor="#B3B3B3" FontSize="12" FontAttributes="Bold" />
+                <Entry Text="{Binding EtapeTitle}"
+                       Placeholder="Ex: Visite de la Tour Eiffel"
+                       PlaceholderColor="#666666"
+                       TextColor="White"
+                       BackgroundColor="#2A2A2A"
+                       FontSize="16" />
+            </VerticalStackLayout>
+
+            <!-- Lieu -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="LIEU"
+                       TextColor="#B3B3B3" FontSize="12" FontAttributes="Bold" />
+                <Entry Text="{Binding Location}"
+                       Placeholder="Ex: Champs-Élysées, Paris"
+                       PlaceholderColor="#666666"
+                       TextColor="White"
+                       BackgroundColor="#2A2A2A"
+                       FontSize="16" />
+            </VerticalStackLayout>
+
+            <!-- Date -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="DATE"
+                       TextColor="#B3B3B3" FontSize="12" FontAttributes="Bold" />
+                <DatePicker Date="{Binding Date}"
+                            TextColor="White"
+                            BackgroundColor="#2A2A2A"
+                            Format="dd/MM/yyyy" />
+            </VerticalStackLayout>
+
+            <!-- Humeur -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="HUMEUR"
+                       TextColor="#B3B3B3" FontSize="12" FontAttributes="Bold" />
+                <Picker ItemsSource="{Binding MoodOptions}"
+                        SelectedItem="{Binding SelectedMood}"
+                        TextColor="White"
+                        BackgroundColor="#2A2A2A"
+                        TitleColor="#666666"
+                        Title="Comment était cette étape ?" />
+            </VerticalStackLayout>
+
+            <!-- Météo -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="MÉTÉO"
+                       TextColor="#B3B3B3" FontSize="12" FontAttributes="Bold" />
+                <Entry Text="{Binding WeatherNote}"
+                       Placeholder="Ex: Ensoleillé, 24°C"
+                       PlaceholderColor="#666666"
+                       TextColor="White"
+                       BackgroundColor="#2A2A2A"
+                       FontSize="16" />
+            </VerticalStackLayout>
+
+            <!-- Description -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="MON SOUVENIR"
+                       TextColor="#B3B3B3" FontSize="12" FontAttributes="Bold" />
+                <Editor Text="{Binding Description}"
+                        Placeholder="Décrivez ce moment..."
+                        PlaceholderColor="#666666"
+                        TextColor="White"
+                        BackgroundColor="#2A2A2A"
+                        HeightRequest="140"
+                        FontSize="15" />
+            </VerticalStackLayout>
+
+            <!-- GPS -->
+            <VerticalStackLayout Spacing="8">
+                <Label Text="COORDONNÉES GPS (optionnel)"
+                       TextColor="#B3B3B3" FontSize="12" FontAttributes="Bold" />
+                <Label Text="Renseignez vos coordonnées pour les voir sur la carte"
+                       TextColor="#666666" FontSize="12" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <VerticalStackLayout Grid.Column="0" Spacing="4">
+                        <Label Text="Latitude" TextColor="#666666" FontSize="12" />
+                        <Entry Text="{Binding LatitudeText}"
+                               Placeholder="48.8566"
+                               PlaceholderColor="#444444"
+                               TextColor="White"
+                               BackgroundColor="#2A2A2A"
+                               Keyboard="Numeric" FontSize="15" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1" Spacing="4">
+                        <Label Text="Longitude" TextColor="#666666" FontSize="12" />
+                        <Entry Text="{Binding LongitudeText}"
+                               Placeholder="2.3522"
+                               PlaceholderColor="#444444"
+                               TextColor="White"
+                               BackgroundColor="#2A2A2A"
+                               Keyboard="Numeric" FontSize="15" />
+                    </VerticalStackLayout>
+                </Grid>
+            </VerticalStackLayout>
+
+            <!-- Boutons -->
+            <Button Text="💾  Enregistrer"
+                    Command="{Binding SaveCommand}"
+                    BackgroundColor="#2ECC71"
+                    TextColor="White"
+                    FontSize="16" FontAttributes="Bold"
+                    HeightRequest="52" CornerRadius="10"
+                    Margin="0,12,0,0" />
+
+            <Button Text="Annuler"
+                    Command="{Binding CancelCommand}"
+                    BackgroundColor="Transparent"
+                    TextColor="#E74C3C"
+                    FontSize="16"
+                    HeightRequest="52"
+                    BorderColor="#E74C3C"
+                    BorderWidth="1.5"
+                    CornerRadius="10" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

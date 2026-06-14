@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MonCarnetDeVoyage.ViewModels"
+             xmlns:models="clr-namespace:MonCarnetDeVoyage.Models"
+             xmlns:converters="clr-namespace:MonCarnetDeVoyage.Converters"
+             x:Class="MonCarnetDeVoyage.Views.MapPage"
+             x:DataType="vm:MapViewModel"
+             BackgroundColor="#121212">
+
+    <ContentPage.Resources>
+        <converters:MoodToColorConverter x:Key="MoodToColor" />
+        <converters:MoodToEmojiConverter x:Key="MoodToEmoji" />
+        <converters:NullToVisibilityConverter x:Key="NullToVis" />
+    </ContentPage.Resources>
+
+    <Shell.TitleView>
+        <Label Text="{Binding VoyageTitle, StringFormat='🗺️ {0}'}"
+               TextColor="White"
+               FontSize="17" FontAttributes="Bold"
+               VerticalOptions="Center"
+               LineBreakMode="TailTruncation" />
+    </Shell.TitleView>
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Stats header -->
+        <Border Grid.Row="0"
+                BackgroundColor="#1E1E1E"
+                Margin="16,8,16,4"
+                Padding="16,12">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="12" />
+            </Border.StrokeShape>
+            <Grid ColumnDefinitions="*,*">
+                <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center" Spacing="2">
+                    <Label Text="{Binding Etapes.Count}"
+                           FontSize="22" FontAttributes="Bold"
+                           TextColor="#2ECC71" HorizontalOptions="Center" />
+                    <Label Text="étapes totales"
+                           FontSize="11" TextColor="#B3B3B3" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center" Spacing="2">
+                    <Label Text="{Binding LieuxAvecCoords}"
+                           FontSize="22" FontAttributes="Bold"
+                           TextColor="#3498DB" HorizontalOptions="Center" />
+                    <Label Text="avec GPS"
+                           FontSize="11" TextColor="#B3B3B3" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+
+        <!-- Étapes list avec boutons carte -->
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding Etapes}">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout HorizontalOptions="Center"
+                                     VerticalOptions="Center"
+                                     Spacing="12" Padding="32">
+                    <Label Text="🗺️" FontSize="56" HorizontalOptions="Center" />
+                    <Label Text="Aucune étape" FontSize="18" FontAttributes="Bold"
+                           TextColor="#B3B3B3" HorizontalOptions="Center" />
+                    <Label Text="Ajoutez des étapes à votre voyage pour les voir ici"
+                           FontSize="14" TextColor="#666666"
+                           HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Etape">
+                    <Border BackgroundColor="#1E1E1E"
+                            Margin="16,6,16,6"
+                            Padding="16,14">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+
+                            <!-- Mood dot -->
+                            <Ellipse Grid.Column="0"
+                                     Fill="{Binding Mood, Converter={StaticResource MoodToColor}}"
+                                     WidthRequest="10" HeightRequest="10"
+                                     VerticalOptions="Center" />
+
+                            <!-- Info -->
+                            <VerticalStackLayout Grid.Column="1" Spacing="3">
+                                <Label Text="{Binding Title}"
+                                       TextColor="White"
+                                       FontSize="15" FontAttributes="Bold"
+                                       LineBreakMode="TailTruncation" />
+                                <Label TextColor="#B3B3B3" FontSize="12">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="📍 " />
+                                            <Span Text="{Binding Location}" />
+                                            <Span Text="   📅 " />
+                                            <Span Text="{Binding Date, StringFormat='{0:dd MMM}'}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <!-- GPS info -->
+                                <Label FontSize="11"
+                                       TextColor="#555555"
+                                       IsVisible="{Binding Latitude, Converter={StaticResource NullToVis}}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="GPS: " TextColor="#2ECC71" />
+                                            <Span Text="{Binding Latitude, StringFormat='{0:F4}'}" />
+                                            <Span Text=", " />
+                                            <Span Text="{Binding Longitude, StringFormat='{0:F4}'}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <Label Text="Pas de GPS — modifiez l'étape pour en ajouter"
+                                       FontSize="11" TextColor="#555555"
+                                       IsVisible="{Binding Latitude, Converter={StaticResource NullToVis}, ConverterParameter='invert'}" />
+                            </VerticalStackLayout>
+
+                            <!-- Open map button -->
+                            <Button Grid.Column="2"
+                                    Text="📍"
+                                    FontSize="18"
+                                    BackgroundColor="#1A2ECC71"
+                                    TextColor="#2ECC71"
+                                    WidthRequest="44" HeightRequest="44"
+                                    CornerRadius="22"
+                                    Padding="0"
+                                    IsVisible="{Binding Latitude, Converter={StaticResource NullToVis}}"
+                                    Clicked="OnOpenMapClicked" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <ActivityIndicator Grid.Row="1"
+                           IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}"
+                           Color="#2ECC71"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+    </Grid>
+</ContentPage>

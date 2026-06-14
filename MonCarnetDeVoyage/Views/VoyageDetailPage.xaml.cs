@@ -17,8 +17,12 @@ public partial class VoyageDetailPage : ContentPage
     {
         base.OnNavigatedTo(args);
         if (_viewModel.VoyageId == 0)
-        {
             _viewModel.ResetForNew();
-        }
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await _viewModel.RefreshEtapesCountAsync();
     }
 }

@@ -8,5 +8,8 @@ public partial class AppShell : Shell
     {
         InitializeComponent();
         Routing.RegisterRoute(nameof(VoyageDetailPage), typeof(VoyageDetailPage));
+        Routing.RegisterRoute(nameof(EtapesPage), typeof(EtapesPage));
+        Routing.RegisterRoute(nameof(EtapeDetailPage), typeof(EtapeDetailPage));
+        Routing.RegisterRoute(nameof(MapPage), typeof(MapPage));
     }
 }

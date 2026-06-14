@@ -119,7 +119,7 @@
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="12" />
                             </Border.StrokeShape>
-                            <Grid RowDefinitions="Auto,Auto,Auto"
+                            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto"
                                   Padding="16,14,16,14"
                                   RowSpacing="6">
 
@@ -177,6 +177,40 @@
                                             </MultiBinding>
                                         </Label.Text>
                                     </Label>
+                                </HorizontalStackLayout>
+
+                                <!-- Divider -->
+                                <BoxView Grid.Row="3"
+                                         HeightRequest="1"
+                                         Color="#2A2A2A"
+                                         Margin="0,4" />
+
+                                <!-- Action buttons (Polarsteps) -->
+                                <HorizontalStackLayout Grid.Row="4" Spacing="10">
+                                    <Border BackgroundColor="#0F2ECC71"
+                                            Padding="12,6">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="8" />
+                                        </Border.StrokeShape>
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnEtapesTapped" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="📍 Étapes"
+                                               FontSize="12" FontAttributes="Bold"
+                                               TextColor="#2ECC71" />
+                                    </Border>
+                                    <Border BackgroundColor="#0F3498DB"
+                                            Padding="12,6">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="8" />
+                                        </Border.StrokeShape>
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnMapTapped" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="🗺️ Carte"
+                                               FontSize="12" FontAttributes="Bold"
+                                               TextColor="#3498DB" />
+                                    </Border>
                                 </HorizontalStackLayout>
 
                             </Grid>

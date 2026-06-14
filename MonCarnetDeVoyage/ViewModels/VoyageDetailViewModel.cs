@@ -9,48 +9,40 @@ namespace MonCarnetDeVoyage.ViewModels;
 public partial class VoyageDetailViewModel : BaseViewModel
 {
     private readonly IVoyageService _voyageService;
+    private readonly IEtapeService _etapeService;
 
-    [ObservableProperty]
-    private int _voyageId;
-
-    [ObservableProperty]
-    private string _voyageTitle = string.Empty;
-
-    [ObservableProperty]
-    private string _destination = string.Empty;
-
-    [ObservableProperty]
-    private string _country = string.Empty;
-
-    [ObservableProperty]
-    private DateTime _startDate = DateTime.Today;
-
-    [ObservableProperty]
-    private DateTime _endDate = DateTime.Today.AddDays(7);
-
-    [ObservableProperty]
-    private string _description = string.Empty;
-
-    [ObservableProperty]
-    private string _notes = string.Empty;
-
-    [ObservableProperty]
-    private bool _isEditing;
-
-    [ObservableProperty]
-    private string _selectedStatus = "Planifié";
+    [ObservableProperty] private int _voyageId;
+    [ObservableProperty] private string _voyageTitle = string.Empty;
+    [ObservableProperty] private string _destination = string.Empty;
+    [ObservableProperty] private string _country = string.Empty;
+    [ObservableProperty] private DateTime _startDate = DateTime.Today;
+    [ObservableProperty] private DateTime _endDate = DateTime.Today.AddDays(7);
+    [ObservableProperty] private string _description = string.Empty;
+    [ObservableProperty] private string _notes = string.Empty;
+    [ObservableProperty] private bool _isEditing;
+    [ObservableProperty] private string _selectedStatus = "Planifié";
+    [ObservableProperty] private int _etapesCount;
 
     public List<string> StatusOptions { get; } = new() { "Planifié", "En cours", "Terminé" };
 
-    public VoyageDetailViewModel(IVoyageService voyageService)
+    public VoyageDetailViewModel(IVoyageService voyageService, IEtapeService etapeService)
     {
         _voyageService = voyageService;
+        _etapeService = etapeService;
     }
 
     partial void OnVoyageIdChanged(int value)
     {
         if (value > 0)
+        {
             LoadVoyageCommand.ExecuteAsync(null);
+            _ = LoadEtapesCountAsync();
+        }
+    }
+
+    private async Task LoadEtapesCountAsync()
+    {
+        EtapesCount = await _etapeService.GetEtapeCountForVoyageAsync(VoyageId);
     }
 
     [RelayCommand]
@@ -147,9 +139,26 @@ public partial class VoyageDetailViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task CancelAsync()
+    private async Task CancelAsync() => await Shell.Current.GoToAsync("..");
+
+    [RelayCommand]
+    private async Task NavigateToEtapesAsync()
     {
-        await Shell.Current.GoToAsync("..");
+        await Shell.Current.GoToAsync(
+            $"EtapesPage?voyageId={VoyageId}&voyageTitle={Uri.EscapeDataString(VoyageTitle)}");
+    }
+
+    [RelayCommand]
+    private async Task NavigateToMapAsync()
+    {
+        await Shell.Current.GoToAsync(
+            $"MapPage?voyageId={VoyageId}&voyageTitle={Uri.EscapeDataString(VoyageTitle)}");
+    }
+
+    public async Task RefreshEtapesCountAsync()
+    {
+        if (VoyageId > 0)
+            await LoadEtapesCountAsync();
     }
 
     public void ResetForNew()
@@ -164,6 +173,7 @@ public partial class VoyageDetailViewModel : BaseViewModel
         Notes = string.Empty;
         SelectedStatus = "Planifié";
         IsEditing = false;
+        EtapesCount = 0;
         Title = "Nouveau Voyage";
     }
 }

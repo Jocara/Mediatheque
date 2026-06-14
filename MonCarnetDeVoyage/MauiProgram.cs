@@ -11,7 +11,7 @@ public static class MauiProgram
     {
         var builder = MauiApp.CreateBuilder();
         builder
-            .UseMaui()
+            .UseMauiApp<App>()
             .ConfigureFonts(fonts =>
             {
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -20,15 +20,21 @@ public static class MauiProgram
 
         // Services
         builder.Services.AddSingleton<IVoyageService, VoyageService>();
+        builder.Services.AddSingleton<IEtapeService, EtapeService>();
 
         // ViewModels
         builder.Services.AddSingleton<VoyagesViewModel>();
         builder.Services.AddTransient<VoyageDetailViewModel>();
+        builder.Services.AddTransient<EtapesViewModel>();
+        builder.Services.AddTransient<EtapeDetailViewModel>();
+        builder.Services.AddTransient<MapViewModel>();
 
         // Views
         builder.Services.AddSingleton<VoyagesPage>();
         builder.Services.AddTransient<VoyageDetailPage>();
-        builder.Services.AddSingleton<AppShell>();
+        builder.Services.AddTransient<EtapesPage>();
+        builder.Services.AddTransient<EtapeDetailPage>();
+        builder.Services.AddTransient<MapPage>();
 
 #if DEBUG
         builder.Logging.AddDebug();
