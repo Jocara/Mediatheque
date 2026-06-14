@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" fill="#121212"/>
+  <circle cx="64" cy="54" r="28" fill="#1B8A5A"/>
+  <!-- Book icon in circle -->
+  <rect x="50" y="42" width="28" height="24" rx="2" fill="white" opacity="0.95"/>
+  <rect x="50" y="42" width="2" height="24" fill="white" opacity="0.6"/>
+  <line x1="55" y1="49" x2="74" y2="49" stroke="#1B8A5A" stroke-width="1.5"/>
+  <line x1="55" y1="54" x2="74" y2="54" stroke="#1B8A5A" stroke-width="1.5"/>
+  <line x1="55" y1="59" x2="67" y2="59" stroke="#1B8A5A" stroke-width="1.5"/>
+  <text x="64" y="100" font-family="sans-serif" font-size="8" fill="white" text-anchor="middle" font-weight="bold">Mon Carnet de Voyage</text>
+</svg>

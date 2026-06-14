@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MonCarnetDeVoyage.ViewModels"
+             x:Class="MonCarnetDeVoyage.Views.VoyageDetailPage"
+             x:DataType="vm:VoyageDetailViewModel"
+             BackgroundColor="#121212"
+             Shell.NavBarIsVisible="True">
+
+    <Shell.TitleView>
+        <Label Text="{Binding Title}"
+               TextColor="White"
+               FontSize="18"
+               FontAttributes="Bold"
+               VerticalOptions="Center"
+               HorizontalOptions="Start" />
+    </Shell.TitleView>
+
+    <ContentPage.Content>
+        <ScrollView>
+            <VerticalStackLayout Padding="20,16,20,40" Spacing="16">
+
+                <!-- Title -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Titre du voyage *"
+                           TextColor="#B3B3B3"
+                           FontSize="13" />
+                    <Entry Text="{Binding VoyageTitle}"
+                           Placeholder="Ex: Aventure en Thaïlande"
+                           PlaceholderColor="#666666"
+                           TextColor="White"
+                           BackgroundColor="#2A2A2A"
+                           FontSize="16" />
+                </VerticalStackLayout>
+
+                <!-- Destination -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Destination *"
+                           TextColor="#B3B3B3"
+                           FontSize="13" />
+                    <Entry Text="{Binding Destination}"
+                           Placeholder="Ex: Bangkok"
+                           PlaceholderColor="#666666"
+                           TextColor="White"
+                           BackgroundColor="#2A2A2A"
+                           FontSize="16" />
+                </VerticalStackLayout>
+
+                <!-- Country -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Pays"
+                           TextColor="#B3B3B3"
+                           FontSize="13" />
+                    <Entry Text="{Binding Country}"
+                           Placeholder="Ex: Thaïlande"
+                           PlaceholderColor="#666666"
+                           TextColor="White"
+                           BackgroundColor="#2A2A2A"
+                           FontSize="16" />
+                </VerticalStackLayout>
+
+                <!-- Dates -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <VerticalStackLayout Grid.Column="0" Spacing="6">
+                        <Label Text="Date de début"
+                               TextColor="#B3B3B3"
+                               FontSize="13" />
+                        <DatePicker Date="{Binding StartDate}"
+                                    TextColor="White"
+                                    BackgroundColor="#2A2A2A"
+                                    Format="dd/MM/yyyy" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1" Spacing="6">
+                        <Label Text="Date de fin"
+                               TextColor="#B3B3B3"
+                               FontSize="13" />
+                        <DatePicker Date="{Binding EndDate}"
+                                    TextColor="White"
+                                    BackgroundColor="#2A2A2A"
+                                    Format="dd/MM/yyyy" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <!-- Status -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Statut"
+                           TextColor="#B3B3B3"
+                           FontSize="13" />
+                    <Picker ItemsSource="{Binding StatusOptions}"
+                            SelectedItem="{Binding SelectedStatus}"
+                            TextColor="White"
+                            BackgroundColor="#2A2A2A"
+                            TitleColor="#B3B3B3"
+                            Title="Choisir un statut" />
+                </VerticalStackLayout>
+
+                <!-- Description -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Description"
+                           TextColor="#B3B3B3"
+                           FontSize="13" />
+                    <Editor Text="{Binding Description}"
+                            Placeholder="Décrivez votre voyage..."
+                            PlaceholderColor="#666666"
+                            TextColor="White"
+                            BackgroundColor="#2A2A2A"
+                            HeightRequest="120"
+                            FontSize="15" />
+                </VerticalStackLayout>
+
+                <!-- Notes -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Notes"
+                           TextColor="#B3B3B3"
+                           FontSize="13" />
+                    <Editor Text="{Binding Notes}"
+                            Placeholder="Notes personnelles, check-list, etc."
+                            PlaceholderColor="#666666"
+                            TextColor="White"
+                            BackgroundColor="#2A2A2A"
+                            HeightRequest="120"
+                            FontSize="15" />
+                </VerticalStackLayout>
+
+                <!-- Buttons -->
+                <Button Text="💾  Enregistrer"
+                        Command="{Binding SaveCommand}"
+                        BackgroundColor="#2ECC71"
+                        TextColor="White"
+                        FontSize="16"
+                        FontAttributes="Bold"
+                        HeightRequest="52"
+                        CornerRadius="10"
+                        Margin="0,8,0,0" />
+
+                <Button Text="Annuler"
+                        Command="{Binding CancelCommand}"
+                        BackgroundColor="Transparent"
+                        TextColor="#E74C3C"
+                        FontSize="16"
+                        HeightRequest="52"
+                        BorderColor="#E74C3C"
+                        BorderWidth="1.5"
+                        CornerRadius="10" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </ContentPage.Content>
+</ContentPage>
